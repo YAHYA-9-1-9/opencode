@@ -15,14 +15,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p parts
-          gh release download v1.0.0 --repo YAHYA-9-1-9/opencode --pattern 'OpenCode-Local-v1.0.0-Setup.exe.part-*' --dir parts
+          gh release download v1.0.1 --repo YAHYA-9-1-9/opencode --pattern 'OpenCode-Local-v1.0.1-Setup.exe.part-*' --dir parts
           ls -l parts
       - name: Concatenate parts and verify SHA-256
         run: |
-          cat parts/OpenCode-Local-v1.0.0-Setup.exe.part-00 parts/OpenCode-Local-v1.0.0-Setup.exe.part-01 parts/OpenCode-Local-v1.0.0-Setup.exe.part-02 parts/OpenCode-Local-v1.0.0-Setup.exe.part-03 parts/OpenCode-Local-v1.0.0-Setup.exe.part-04 > OpenCode-Local-v1.0.0-Setup.exe
-          echo "8fa03328f8023f3e9b33fb3649c0fc68b89424e1fe843322f8e62c559460c688  OpenCode-Local-v1.0.0-Setup.exe" | sha256sum -c -
+          cat parts/OpenCode-Local-v1.0.1-Setup.exe.part-00 parts/OpenCode-Local-v1.0.1-Setup.exe.part-01 parts/OpenCode-Local-v1.0.1-Setup.exe.part-02 parts/OpenCode-Local-v1.0.1-Setup.exe.part-03 parts/OpenCode-Local-v1.0.1-Setup.exe.part-04 > OpenCode-Local-v1.0.1-Setup.exe
+          echo "10a3bf4d5530e41ab31d54f2bc91453d46383b897cb92b5b07c807a7937d2327  OpenCode-Local-v1.0.1-Setup.exe" | sha256sum -c -
       - name: Upload merged exe to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload v1.0.0 OpenCode-Local-v1.0.0-Setup.exe --repo YAHYA-9-1-9/opencode --clobber
+          gh release upload v1.0.1 OpenCode-Local-v1.0.1-Setup.exe --repo YAHYA-9-1-9/opencode --clobber
