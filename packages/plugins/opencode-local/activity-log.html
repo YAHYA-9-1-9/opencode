@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>opencode-local — سجل النشاط</title>
+<style>
+  :root {
+    --ink: #1c1f1d; --muted: #4b5550; --accent: #12705c; --tint: #e1f0eb;
+    --tile: #f0f3f0; --border: #e3e7e3; --surface: #fcfcfb; --bg: #eae2d5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Readex Pro", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: linear-gradient(180deg, var(--bg), #cadad2); min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 18px 48px; }
+  header { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px 24px 18px; box-shadow: 0 8px 30px rgba(28,31,29,.08); }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  input[type="search"], input[type="date"] { flex: 1; min-width: 160px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--tile); color: var(--ink); font: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .file { display: inline-block; padding: 11px 16px; border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer; font-size: 14px; }
+  #count { margin: 18px 4px 0; color: var(--muted); font-size: 13px; }
+  .entry { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-top: 12px; }
+  .entry time { display: block; font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: .02em; }
+  .entry h2 { margin: 6px 0 4px; font-size: 17px; }
+  .entry p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .entry .detail { margin-top: 6px; font-size: 13px; color: var(--ink); background: var(--tint); border-radius: 10px; padding: 8px 10px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📋 سجل النشاط — Activity Log</h1>
+    <p class="sub">شو صار، وايمت، وليش — كل خطوة عملها الوكيل، مرتبة وقابلة للبحث.</p>
+    <div class="controls">
+      <input id="q" type="search" placeholder="ابحث… مثلاً: request_feature" aria-label="بحث">
+      <input id="day" type="date" aria-label="اليوم">
+      <label class="file">فتح ملف السجل<input id="file" type="file" accept=".jsonl" hidden></label>
+    </div>
+  </header>
+  <div id="count"></div>
+  <main id="list"></main>
+</div>
+<script>
+  let entries = [];
+  const list = document.getElementById("list");
+  const count = document.getElementById("count");
+  const q = document.getElementById("q");
+  const day = document.getElementById("day");
+  function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+  function render() {
+    const needle = q.value.trim().toLowerCase();
+    const d = day.value;
+    const shown = entries.filter((e) => {
+      if (d && !e.time.startsWith(d)) return false;
+      if (needle && ![e.action, e.why, e.detail || "", e.session || ""].join(" ").toLowerCase().includes(needle)) return false;
+      return true;
+    });
+    count.textContent = entries.length ? `${shown.length} من ${entries.length} مدخلات` : "لا توجد مدخلات بعد — افتح ملف .opencode/activity-log.jsonl";
+    list.innerHTML = shown.length ? shown.map((e) => `<article class="entry"><time>${esc(e.time.replace("T", " ").slice(0, 19))}</time><h2>${esc(e.action)}</h2><p>ليش: ${esc(e.why)}</p>${e.detail ? `<div class="detail">${esc(e.detail)}</div>` : ""}</article>`).join("") : `<div class="empty">لا توجد نتائج مطابقة.</div>`;
+  }
+  function load(text) {
+    entries = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)).reverse();
+    render();
+  }
+  q.addEventListener("input", render);
+  day.addEventListener("change", render);
+  document.getElementById("file").addEventListener("change", (ev) => {
+    const f = ev.target.files[0];
+    if (f) f.text().then(load);
+  });
+  fetch("activity-log.jsonl").then((r) => r.ok ? r.text().then(load) : null).catch(() => {});
+  render();
+</script>
+</body>
+</html>
