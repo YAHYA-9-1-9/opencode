@@ -1,0 +1,28 @@
+name: Merge release parts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p parts
+          gh release download v1.0.0 --repo YAHYA-9-1-9/opencode --pattern 'OpenCode-Local-v1.0.0-Setup.exe.part-*' --dir parts
+          ls -l parts
+      - name: Concatenate parts and verify SHA-256
+        run: |
+          cat parts/OpenCode-Local-v1.0.0-Setup.exe.part-00 parts/OpenCode-Local-v1.0.0-Setup.exe.part-01 parts/OpenCode-Local-v1.0.0-Setup.exe.part-02 parts/OpenCode-Local-v1.0.0-Setup.exe.part-03 parts/OpenCode-Local-v1.0.0-Setup.exe.part-04 > OpenCode-Local-v1.0.0-Setup.exe
+          echo "8fa03328f8023f3e9b33fb3649c0fc68b89424e1fe843322f8e62c559460c688  OpenCode-Local-v1.0.0-Setup.exe" | sha256sum -c -
+      - name: Upload merged exe to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.0.0 OpenCode-Local-v1.0.0-Setup.exe --repo YAHYA-9-1-9/opencode --clobber
